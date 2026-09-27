@@ -56,6 +56,17 @@ local function fast_combined_picker(opts)
     end
   end)()
 
+  -- 3. Synchronously execute command and collect files
+  local files = vim.fn.systemlist(cmd)
+  if vim.v.shell_error == 0 then
+    for _, file in ipairs(files) do
+      local clean = file:gsub("^%./", "")
+      if clean ~= "" and not is_buffer[clean] then
+        table.insert(results, clean)
+      end
+    end
+  end
+
   -- 3. Dynamic finder referencing the live results table
   local finder = finders.new_dynamic({
     fn = function() return results end,
@@ -110,37 +121,6 @@ local function fast_combined_picker(opts)
   })
 
   picker:find()
-
-  -- 6. Asynchronously spawn process via vim.uv
-  local uv = vim.uv or vim.loop
-  local stdout = uv.new_pipe(false)
-
-  local handle
-  handle = uv.spawn(cmd[1], {
-    args = { unpack(cmd, 2) },
-    stdio = { nil, stdout, nil },
-  }, function()
-    stdout:close()
-    if handle then handle:close() end
-  end)
-
-  uv.read_start(stdout, function(err, data)
-    assert(not err, err)
-    if data then
-      for line in data:gmatch("[^\r\n]+") do
-        local clean = line:gsub("^%./", "")
-        if not is_buffer[clean] then
-          table.insert(results, clean)
-        end
-      end
-
-      vim.schedule(function()
-        if picker and type(picker.bufnr) == "number" and vim.api.nvim_buf_is_valid(picker.bufnr) then
-          picker:refresh(finder, { reset_prompt = false })
-        end
-      end)
-    end
-  end)
 end
 
 vim.keymap.set("n", "<leader><space>", fast_combined_picker, { desc = "Find buffers and files" })
