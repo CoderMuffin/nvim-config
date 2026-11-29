@@ -36,6 +36,7 @@ vim.cmd([[
   hi! link @lsp.typemod.variable.defaultLibrary Keyword
   hi! link @lsp.mod.attribute @function.macro
   hi! link @lsp.type.macro @function.macro
+  hi! link @lsp.type.macro.cpp @function.macro
   
   " General
 

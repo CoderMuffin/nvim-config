@@ -28,6 +28,14 @@ function ThemeColor(name, field)
 end
 
 require('lazy').setup({
+  -- {
+    -- "azratul/live-share.nvim",
+    -- config = function()
+      -- require("live-share").setup({
+        -- username="goonmaster67"
+      -- })
+    -- end
+  -- },
   {
     "navarasu/onedark.nvim",
     priority = 1000,
