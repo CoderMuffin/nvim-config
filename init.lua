@@ -9,7 +9,7 @@ vim.api.nvim_create_user_command(
 
 vim.api.nvim_create_user_command(
   "LazyPush",
-  function(args) vim.cmd("!git add . && git commit -m '-' && git push") end,
+  function(args) vim.cmd("!git add . && git commit -m '-'; git push") end,
   { nargs = 0 }
 )
 
